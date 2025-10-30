@@ -19,6 +19,11 @@ export default function Sidebar() {
   const [collapsed, setCollapsed] = useState(false);
 
   const menuItems = [
+     {
+      key: "/dashboard",
+      icon: <AppstoreOutlined />,
+      label: "Thống kê",
+    },
     {
       key: "/products",
       icon: <AppstoreOutlined />,

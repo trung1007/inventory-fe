@@ -1,9 +1,11 @@
 "use client";
 
-import { Button, Input, Typography, Divider } from "antd";
+import { Button, Input, Typography, Divider, message } from "antd";
 import { GoogleOutlined, LockOutlined, UserOutlined } from "@ant-design/icons";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
+import { useEffect } from "react";
+import BaseInput from "@/components/common/BaseInput";
 
 const { Title, Text } = Typography;
 
@@ -21,10 +23,20 @@ export default function LoginPage() {
     formState: { errors, isSubmitting },
   } = useForm<LoginFormData>();
 
-  // Xử lý khi người dùng nhấn nút "Đăng nhập"
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    if (token) router.replace("/products");
+  }, [router]);
+
   const onSubmit = async (data: LoginFormData) => {
     console.log("Dữ liệu đăng nhập:", data);
-    // TODO: Gọi API đăng nhập thật ở đây
+    if (data.email === "admin@gmail.com" && data.password === "123456") {
+      localStorage.setItem("token", "fake_jwt_token");
+      message.success("Đăng nhập thành công!");
+      router.push("/products");
+    } else {
+      message.error("Sai email hoặc mật khẩu! (gợi ý: admin@gmail.com / 123456)");
+    }
   };
 
   // Xử lý khi người dùng nhấn nút "Đăng nhập bằng Google"
@@ -43,61 +55,32 @@ export default function LoginPage() {
 
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
           {/* Email */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700">
-              Email
-            </label>
-            <div className="relative mt-1">
-              <UserOutlined className="absolute left-3 top-3 text-gray-400" />
-              <Input
-                placeholder="Nhập email của bạn"
-                className="pl-9 rounded-lg"
-                {...register("email", {
-                  required: "Vui lòng nhập email",
-                  pattern: {
-                    value: /^\S+@\S+$/i,
-                    message: "Email không hợp lệ",
-                  },
-                })}
-              />
-            </div>
-            {errors.email && (
-              <p className="text-red-500 text-xs mt-1">{errors.email.message}</p>
-            )}
-          </div>
-
+          <BaseInput
+            label="Email"
+            id="email"
+            placeholder="Email"
+            error={errors.email?.message}
+            {...register("email", { required: "Vui lòng nhập email" })}
+          />
           {/* Mật khẩu */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700">
-              Mật khẩu
-            </label>
-            <div className="relative mt-1">
-              <LockOutlined className="absolute left-3 top-3 text-gray-400" />
-              <Input.Password
-                placeholder="Nhập mật khẩu"
-                className="pl-9 rounded-lg"
-                {...register("password", {
-                  required: "Vui lòng nhập mật khẩu",
-                  minLength: { value: 6, message: "Tối thiểu 6 ký tự" },
-                })}
-              />
-            </div>
-            {errors.password && (
-              <p className="text-red-500 text-xs mt-1">
-                {errors.password.message}
-              </p>
-            )}
-          </div>
+          <BaseInput
+            label="Mật khẩu"
+            id="password"
+            placeholder="Mật khẩu"
+            type="password"
+            error={errors.password?.message}
+            {...register("password", { required: "Vui lòng nhập mật khẩu" })}
+          />
 
           {/* Nút đăng nhập */}
-          <Button
-            type="primary"
-            htmlType="submit"
-            loading={isSubmitting}
-            className="w-full rounded-lg bg-blue-500 hover:bg-blue-600"
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="bg-blue-600 text-white font-bold py-3 rounded-full hover:bg-blue-400 transition-all"
           >
-            {isSubmitting ? "Đang đăng nhập..." : "Đăng nhập"}
-          </Button>
+            {/* {isSubmitting && <Spin size="small" />} */}
+            {isSubmitting ? "Đang xử lý..." : "Đăng nhập"}
+          </button>
         </form>
 
         <Divider>hoặc</Divider>
